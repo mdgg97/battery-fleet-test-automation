@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ b.id }} - Battery Fleet Monitor{% endblock %}
+{% block content %}
+<p><a href="/dashboard" data-testid="back">← Back to fleet</a></p>
+<h1 data-testid="battery-id">{{ b.id }}</h1>
+<p>Model: {{ b.model }} · Nominal capacity: {{ b.nominal_capacity_ah }} Ah</p>
+<p>Measured capacity: <span data-testid="measured">{{ b.measured_capacity_ah }}</span> Ah</p>
+<p>SoH: <strong data-testid="soh">{{ b.soh_percent }} %</strong>
+   <span class="badge {{ b.status }}" data-testid="status">{{ b.status }}</span></p>
+{% if can_edit %}
+<form method="post" data-testid="measurement-form">
+  <label for="measured_capacity_ah">New capacity measurement (Ah)</label>
+  <input id="measured_capacity_ah" name="measured_capacity_ah" data-testid="capacity-input">
+  <button type="submit" data-testid="save-measurement">Save measurement</button>
+</form>
+{% else %}
+<p data-testid="read-only-hint">You have read-only access.</p>
+{% endif %}
+{% if error %}<p class="error" role="alert" data-testid="form-error">{{ error }}</p>{% endif %}
+{% if message %}<p class="message" role="status" data-testid="form-message">{{ message }}</p>{% endif %}
+{% endblock %}

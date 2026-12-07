@@ -1,0 +1,92 @@
+# Battery Fleet – Test Automation Framework
+
+![tests](https://github.com/mdgg97/battery-fleet-test-automation/actions/workflows/tests.yml/badge.svg)
+
+A test automation framework in **Python + pytest + Playwright** for a small
+battery monitoring web application (*Battery Fleet Monitor*). The app shows the
+**State of Health (SoH)** of a battery fleet and lets engineers record new
+capacity measurements, through a web UI and a REST API.
+
+The goal of this repository is to show how I build a maintainable test suite
+end to end: test design, API and UI automation, traceability and CI.
+
+**Product context:** [Product brief](docs/product/PRODUCT_BRIEF.md) ·
+**Plan:** [Roadmap](ROADMAP.md) · [Sprint 1](docs/sprints/sprint-01/SPRINT_PLAN.md) ·
+[Definition of Done](docs/process/DEFINITION_OF_DONE.md)
+
+## What it demonstrates
+
+| Area | How |
+|---|---|
+| **Test design (ISTQB)** | Equivalence partitioning and boundary value analysis around the 70 % / 80 % SoH thresholds and the 120 % plausibility limit |
+| **API testing** | Functional, negative, authentication/authorization (401/403/404/422) and **contract tests** with JSON Schema |
+| **UI / E2E testing** | Playwright with the **Page Object Model**, `data-testid` locators, auto-waiting assertions (no `sleep`) |
+| **Test isolation** | Each test starts from the same seed data via a reset hook; a fresh browser context per test |
+| **Debuggability** | On failure: full-page screenshot + Playwright trace (`npx playwright show-trace ...`) |
+| **Traceability** | `@pytest.mark.req("REQ-xxx")` links tests to [requirements](docs/requirements.json); a matrix is generated after every run |
+| **CI/CD** | GitHub Actions runs unit, API and UI suites in parallel and publishes JUnit, traceability and failure artifacts |
+
+## A real bug found by the tests
+
+The boundary value test `test_soh_calculation[3.6-3.0-120.0]` failed on the first run:
+a 3.6 Ah measurement on a 3.0 Ah cell is exactly 120 % and must be accepted, but the
+code compared `3.6 > 3.0 * 1.2` and in floating point `3.0 * 1.2 == 3.5999999999999996`.
+The fix compares the rounded ratio instead ([app/domain.py](app/domain.py)).
+This is exactly why boundaries are tested **on** the limit, not only around it.
+
+## Project structure
+
+```
+app/                      system under test (Flask web UI + REST API)
+docs/requirements.json    requirements REQ-001 ... REQ-010
+tests/
+  conftest.py             live server, API client, browser, traceability plugin
+  unit/                   domain logic – boundary values
+  api/                    REST API – functional, contract, security, negative
+  schemas/                JSON Schema used for contract tests
+  ui/pages/               Page Objects (LoginPage, DashboardPage, BatteryDetailPage)
+  ui/                     end-to-end browser tests
+.github/workflows/        CI pipeline
+```
+
+## Run locally
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate   |   Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python -m playwright install chromium
+
+python -m pytest              # all 62 tests
+python -m pytest -m api       # only API tests
+python -m pytest -m ui        # only UI tests
+HEADED=1 python -m pytest -m ui   # watch the browser (PowerShell: $env:HEADED=1)
+```
+
+Reports are written to `reports/`: `junit.xml`, `traceability.md` and, for failed UI
+tests, `failures/*.png` and `failures/*-trace.zip`.
+
+To try the app manually: `python -m app.app` → http://127.0.0.1:5000
+(users: `tester / battery123` = editor, `viewer / readonly1` = read-only).
+
+## Requirements coverage
+
+| ID | Requirement | Test levels |
+|---|---|---|
+| REQ-001 | SoH = measured / nominal × 100, one decimal | unit, API |
+| REQ-002 | Status thresholds OK / WARNING / CRITICAL | unit, API, UI |
+| REQ-003 | Implausible measurements are rejected | unit, API, UI |
+| REQ-004 | Token authentication, 401 on invalid credentials | API |
+| REQ-005 | Only editors may record measurements | API, UI |
+| REQ-006 | API responses follow the JSON schema | API |
+| REQ-007 | Filter by status | API, UI |
+| REQ-008 | Login / logout, error on wrong credentials | UI |
+| REQ-009 | New measurement updates SoH and status in the UI | UI |
+| REQ-010 | Unknown battery → 404 | API, UI |
+
+## Next steps
+
+- Visual regression and accessibility checks (axe-core)
+- Load test of the API (Locust)
+- An AI-assisted step that proposes new negative test cases from the requirements,
+  reviewed by a human before they are added

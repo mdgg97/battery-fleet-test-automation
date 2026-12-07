@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Battery Fleet Monitor{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; color: #1d2433; }
+    table { border-collapse: collapse; width: 100%; max-width: 760px; }
+    th, td { border-bottom: 1px solid #dde2ea; padding: .5rem; text-align: left; }
+    .badge { padding: .15rem .5rem; border-radius: 4px; font-size: .85rem; font-weight: 600; }
+    .OK { background: #dff3e4; color: #1e6b34; }
+    .WARNING { background: #fff2cc; color: #7a5a00; }
+    .CRITICAL { background: #fde0e0; color: #9b1c1c; }
+    .error { color: #9b1c1c; } .message { color: #1e6b34; }
+    label { display: block; margin-top: .75rem; }
+    button { margin-top: .75rem; }
+  </style>
+</head>
+<body>
+{% block content %}{% endblock %}
+</body>
+</html>

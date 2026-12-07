@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Battery",
+  "type": "object",
+  "required": ["id", "model", "nominal_capacity_ah", "measured_capacity_ah", "soh_percent", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^BAT-[0-9]{3}$"},
+    "model": {"type": "string", "minLength": 1},
+    "nominal_capacity_ah": {"type": "number", "exclusiveMinimum": 0},
+    "measured_capacity_ah": {"type": "number", "exclusiveMinimum": 0},
+    "soh_percent": {"type": "number", "minimum": 0, "maximum": 120},
+    "status": {"enum": ["OK", "WARNING", "CRITICAL"]}
+  }
+}

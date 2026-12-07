@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Battery Fleet Monitor{% endblock %}
+{% block content %}
+<h1>Battery fleet</h1>
+<p>Logged in as <strong data-testid="current-user">{{ user }}</strong> · <a href="/logout" data-testid="logout">Log out</a></p>
+<form method="get">
+  <label for="status">Filter by status</label>
+  <select id="status" name="status" data-testid="status-filter" onchange="this.form.submit()">
+    <option value="" {% if not status %}selected{% endif %}>All</option>
+    {% for s in ["OK", "WARNING", "CRITICAL"] %}
+    <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+</form>
+<table data-testid="battery-table">
+  <thead><tr><th>ID</th><th>Model</th><th>SoH</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for b in batteries %}
+    <tr data-testid="battery-row" data-id="{{ b.id }}">
+      <td><a href="/battery/{{ b.id }}" data-testid="battery-link">{{ b.id }}</a></td>
+      <td>{{ b.model }}</td>
+      <td data-testid="soh">{{ b.soh_percent }} %</td>
+      <td><span class="badge {{ b.status }}" data-testid="status">{{ b.status }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if not batteries %}<p data-testid="empty-state">No batteries match this filter.</p>{% endif %}
+{% endblock %}

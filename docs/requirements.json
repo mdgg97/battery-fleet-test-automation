@@ -1,0 +1,12 @@
+{
+  "REQ-001": "SoH is calculated as measured / nominal capacity x 100, rounded to one decimal.",
+  "REQ-002": "SoH status is OK at >= 80 %, WARNING at 70-79.9 %, CRITICAL below 70 %.",
+  "REQ-003": "Implausible measurements (<= 0 or > 120 % of nominal) are rejected.",
+  "REQ-004": "The API requires a valid token; invalid credentials return 401.",
+  "REQ-005": "Only editors may record measurements; viewers get 403 / read-only UI.",
+  "REQ-006": "The API returns batteries in the documented JSON schema.",
+  "REQ-007": "Batteries can be filtered by status in the API and in the dashboard.",
+  "REQ-008": "Users can log in and out of the web UI; wrong credentials show an error.",
+  "REQ-009": "A new measurement updates SoH and status in the UI immediately.",
+  "REQ-010": "Unknown battery IDs return 404."
+}
