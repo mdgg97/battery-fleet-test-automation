@@ -10,7 +10,7 @@ capacity measurements, through a web UI and a REST API.
 The goal of this repository is to show how I build a maintainable test suite
 end to end: test design, API and UI automation, traceability and CI.
 
-**Product context:** [Product brief](docs/product/PRODUCT_BRIEF.md) ·
+**Product context:** [Product brief](docs/product/PRODUCT_BRIEF.md) · [User stories](docs/product/USER_STORIES.md) · [Acceptance criteria (Gherkin)](features/) ·
 **Plan:** [Roadmap](ROADMAP.md) · [Sprint 1](docs/sprints/sprint-01/SPRINT_PLAN.md) ·
 [Definition of Done](docs/process/DEFINITION_OF_DONE.md)
 
@@ -38,7 +38,11 @@ This is exactly why boundaries are tested **on** the limit, not only around it.
 
 ```
 app/                      system under test (Flask web UI + REST API)
-docs/requirements.json    requirements REQ-001 ... REQ-010
+docs/requirements.json    requirements REQ-001 ... REQ-011
+docs/product/             product brief, user stories
+docs/sprints/             sprint plan, stand-ups, review, retro
+features/                 acceptance criteria in Gherkin, tagged with requirement IDs
+scripts/sprint-01/        sets up labels, issues and the project board with the GitHub CLI
 tests/
   conftest.py             live server, API client, browser, traceability plugin
   unit/                   domain logic – boundary values
@@ -83,6 +87,7 @@ To try the app manually: `python -m app.app` → http://127.0.0.1:5000
 | REQ-008 | Login / logout, error on wrong credentials | UI |
 | REQ-009 | New measurement updates SoH and status in the UI | UI |
 | REQ-010 | Unknown battery → 404 | API, UI |
+| REQ-011 | Measurement history | planned – Sprint 1, QA-4 (TDD) |
 
 ## Next steps
 

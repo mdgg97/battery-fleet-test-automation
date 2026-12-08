@@ -8,5 +8,6 @@
   "REQ-007": "Batteries can be filtered by status in the API and in the dashboard.",
   "REQ-008": "Users can log in and out of the web UI; wrong credentials show an error.",
   "REQ-009": "A new measurement updates SoH and status in the UI immediately.",
-  "REQ-010": "Unknown battery IDs return 404."
+  "REQ-010": "Unknown battery IDs return 404.",
+  "REQ-011": "Each battery keeps a history of accepted measurements (newest first) in the UI and the API."
 }
