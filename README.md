@@ -24,7 +24,7 @@ end to end: test design, API and UI automation, traceability and CI.
 | **Test isolation** | Each test starts from the same seed data via a reset hook; a fresh browser context per test |
 | **Debuggability** | On failure: full-page screenshot + Playwright trace (`npx playwright show-trace ...`) |
 | **Traceability** | `@pytest.mark.req("REQ-xxx")` links tests to [requirements](docs/requirements.json); a matrix is generated after every run |
-| **CI/CD** | GitHub Actions runs unit, API and UI suites in parallel and publishes JUnit, traceability and failure artifacts |
+| **CI/CD** | GitHub Actions: lint gate, unit/API/UI suites in parallel, coverage gate (≥ 90 %), protected `main` |
 
 ## A real bug found by the tests
 
@@ -58,14 +58,29 @@ tests/
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate   |   Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 python -m playwright install chromium
 
-python -m pytest              # all 62 tests
+python -m pytest              # all 63 tests
 python -m pytest -m api       # only API tests
 python -m pytest -m ui        # only UI tests
 HEADED=1 python -m pytest -m ui   # watch the browser (PowerShell: $env:HEADED=1)
 ```
+
+## Quality gates
+
+Every pull request runs the same gates as CI. `main` is protected: a change is merged only
+through a pull request with all checks green ([workflow](CONTRIBUTING.md)).
+
+| Gate | Tool | Fails when | Run locally |
+|---|---|---|---|
+| Lint | Ruff (pycodestyle, pyflakes, import order, bugbear) | style errors, unused code, likely bugs | `ruff check .` |
+| Unit / API / UI tests | pytest + Playwright, in parallel | any test fails | `python -m pytest -m unit` (or `api`, `ui`) |
+| Coverage | pytest-cov | line coverage of `app/` < 90 % | `python -m pytest --cov` |
+| Traceability | own pytest plugin | a test points to an unknown requirement | part of every run |
+
+The coverage gate already paid off: it showed that the redirect of the battery detail page
+for logged-out users was never tested, and a test was added (QA-3).
 
 Reports are written to `reports/`: `junit.xml`, `traceability.md` and, for failed UI
 tests, `failures/*.png` and `failures/*-trace.zip`.
