@@ -26,6 +26,15 @@ end to end: test design, API and UI automation, traceability and CI.
 | **Traceability** | `@pytest.mark.req("REQ-xxx")` links tests to [requirements](docs/requirements.json); a matrix is generated after every run |
 | **CI/CD** | GitHub Actions: lint gate, unit/API/UI suites in parallel, coverage gate (≥ 90 %), protected `main` |
 
+## Built test-first: measurement history (QA-4)
+
+The history feature was developed with TDD; the two commits of its pull request show it:
+1. `QA-4: add failing acceptance tests … (red)` – 13 new API/UI tests, all failing
+2. `QA-4: implement measurement history (green)` – minimal implementation, 76/76 passing
+
+The acceptance criteria live in [`features/measurement_history.feature`](features/measurement_history.feature),
+the API contract in [`tests/schemas/measurement.json`](tests/schemas/measurement.json).
+
 ## A real bug found by the tests
 
 The boundary value test `test_soh_calculation[3.6-3.0-120.0]` failed on the first run:
@@ -61,7 +70,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 python -m playwright install chromium
 
-python -m pytest              # all 63 tests
+python -m pytest              # all 76 tests
 python -m pytest -m api       # only API tests
 python -m pytest -m ui        # only UI tests
 HEADED=1 python -m pytest -m ui   # watch the browser (PowerShell: $env:HEADED=1)
@@ -102,7 +111,7 @@ To try the app manually: `python -m app.app` → http://127.0.0.1:5000
 | REQ-008 | Login / logout, error on wrong credentials | UI |
 | REQ-009 | New measurement updates SoH and status in the UI | UI |
 | REQ-010 | Unknown battery → 404 | API, UI |
-| REQ-011 | Measurement history | planned – Sprint 1, QA-4 (TDD) |
+| REQ-011 | Measurement history, newest first (built test-first) | API, UI |
 
 ## Next steps
 

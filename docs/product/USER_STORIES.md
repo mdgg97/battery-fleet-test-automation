@@ -13,7 +13,7 @@ Each story follows *As a … I want … so that …*, is linked to requirements
 | US-05 | As **Lena**, I want implausible values to be rejected with a clear message, so that typos do not create false alarms. | REQ-003 | [measurement.feature](../../features/measurement.feature) | `tests/unit/`, `tests/api/`, `tests/ui/` | ✅ Done |
 | US-06 | As **Markus** (viewer), I want read-only access, so that I cannot change lab data by mistake. | REQ-005 | [access_control.feature](../../features/access_control.feature) | `tests/api/test_auth_api.py`, `tests/ui/test_fleet_ui.py` | ✅ Done |
 | US-07 | As an **integration developer**, I want a stable JSON API with clear error codes, so that other tools can use the fleet data. | REQ-004, REQ-006, REQ-010 | [api_contract.feature](../../features/api_contract.feature) | `tests/api/` | ✅ Done |
-| US-08 | As **Markus**, I want to see the measurement history of a battery, so that I can see how fast it degrades. | REQ-011 *(new)* | [measurement_history.feature](../../features/measurement_history.feature) | to be written first (TDD, day 3) | 🔜 Sprint 1 – QA-4 |
+| US-08 | As **Markus**, I want to see the measurement history of a battery, so that I can see how fast it degrades. | REQ-011 | [measurement_history.feature](../../features/measurement_history.feature) | `tests/api/test_history_api.py`, `tests/ui/test_history_ui.py` (written first – TDD) | ✅ Done (QA-4) |
 
 ## Prioritisation (MoSCoW)
 
