@@ -35,6 +35,13 @@ def test_dashboard_requires_login(page):
 
 
 @pytest.mark.req("REQ-008")
+def test_detail_page_requires_login(page):
+    """Gap found by the coverage report (QA-3): this redirect was never tested."""
+    page.goto("/battery/BAT-001")
+    expect(LoginPage(page).submit).to_be_visible()
+
+
+@pytest.mark.req("REQ-008")
 def test_logout_ends_session(page, logged_in_as):
     dashboard = logged_in_as()
     dashboard.logout()

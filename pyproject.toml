@@ -1,0 +1,29 @@
+[project]
+name = "battery-fleet-test-automation"
+version = "0.1.0"
+description = "Battery Fleet Monitor and its test automation framework"
+requires-python = ">=3.11"
+
+# ---------------------------------------------------------------- lint
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/W: pycodestyle, F: pyflakes (unused imports, undefined names), I: import order,
+# B: bugbear (likely bugs), UP: modern Python syntax
+select = ["E", "W", "F", "I", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]
+
+# ---------------------------------------------------------------- coverage
+[tool.coverage.run]
+source = ["app"]
+concurrency = ["thread"]   # the live server runs in a thread
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = false
+exclude_also = ['if __name__ == "__main__":']
