@@ -13,6 +13,13 @@ class BatteryDetailPage:
         self.message = page.get_by_test_id("form-message")
         self.read_only_hint = page.get_by_test_id("read-only-hint")
         self.back_link = page.get_by_test_id("back")
+        self.history_rows = page.get_by_test_id("history-row")
+
+    def history_capacity(self, index: int):
+        return self.history_rows.nth(index).get_by_test_id("history-capacity")
+
+    def history_soh(self, index: int):
+        return self.history_rows.nth(index).get_by_test_id("history-soh")
 
     def open(self, battery_id: str) -> "BatteryDetailPage":
         self.page.goto(f"/battery/{battery_id}")

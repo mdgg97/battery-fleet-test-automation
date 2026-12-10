@@ -18,4 +18,19 @@
 {% endif %}
 {% if error %}<p class="error" role="alert" data-testid="form-error">{{ error }}</p>{% endif %}
 {% if message %}<p class="message" role="status" data-testid="form-message">{{ message }}</p>{% endif %}
+
+<h2>Measurement history</h2>
+<table data-testid="history-table">
+  <thead><tr><th>Recorded (UTC)</th><th>Capacity</th><th>SoH</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for m in history %}
+    <tr data-testid="history-row">
+      <td data-testid="history-time">{{ m.recorded_at[:16] | replace("T", " ") }}</td>
+      <td data-testid="history-capacity">{{ m.measured_capacity_ah }} Ah</td>
+      <td data-testid="history-soh">{{ m.soh_percent }} %</td>
+      <td><span class="badge {{ m.status }}">{{ m.status }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
 {% endblock %}

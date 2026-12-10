@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import secrets
+from datetime import UTC, datetime
 from functools import wraps
 
 from flask import Flask, jsonify, redirect, render_template, request, session, url_for
@@ -15,6 +16,8 @@ from app.domain import ValidationError, calculate_soh, classify_soh
 
 USERS = {"tester": "battery123", "viewer": "readonly1"}
 ROLES = {"tester": "editor", "viewer": "viewer"}
+
+SEED_RECORDED_AT = "2026-11-02T08:00:00+00:00"
 
 SEED_BATTERIES = [
     {"id": "BAT-001", "model": "NMC 18650", "nominal_capacity_ah": 3.0, "measured_capacity_ah": 2.85},
@@ -29,14 +32,35 @@ def _with_status(battery: dict) -> dict:
     return {**battery, "soh_percent": soh, "status": classify_soh(soh)}
 
 
+def _history_entry(battery: dict, capacity: float, recorded_at: str) -> dict:
+    soh = calculate_soh(capacity, battery["nominal_capacity_ah"])
+    return {"measured_capacity_ah": capacity, "soh_percent": soh,
+            "status": classify_soh(soh), "recorded_at": recorded_at}
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def _seed_history() -> dict:
+    """Every battery starts with its initial measurement (REQ-011)."""
+    return {b["id"]: [_history_entry(b, b["measured_capacity_ah"], SEED_RECORDED_AT)]
+            for b in SEED_BATTERIES}
+
+
 def create_app(testing: bool = False) -> Flask:
     app = Flask(__name__)
     app.config["TESTING"] = testing
     app.secret_key = secrets.token_hex(16)
-    state = {"batteries": copy.deepcopy(SEED_BATTERIES), "tokens": {}}
+    state = {"batteries": copy.deepcopy(SEED_BATTERIES), "history": _seed_history(), "tokens": {}}
 
     def find(battery_id: str) -> dict | None:
         return next((b for b in state["batteries"] if b["id"] == battery_id), None)
+
+    def save_measurement(battery: dict, capacity: float) -> None:
+        """Store a validated measurement and put it on top of the history (newest first)."""
+        battery["measured_capacity_ah"] = capacity
+        state["history"][battery["id"]].insert(0, _history_entry(battery, capacity, _now()))
 
     # ---------- REST API ----------
     def token_required(editor_only: bool = False):
@@ -95,13 +119,21 @@ def create_app(testing: bool = False) -> Flask:
             calculate_soh(value, battery["nominal_capacity_ah"])
         except ValidationError as exc:
             return jsonify(error=str(exc)), 422
-        battery["measured_capacity_ah"] = float(value)
+        save_measurement(battery, float(value))
         return jsonify(_with_status(battery)), 201
+
+    @app.get("/api/batteries/<battery_id>/measurements")
+    @token_required()
+    def api_history(battery_id):
+        if not find(battery_id):
+            return jsonify(error="not found"), 404
+        return jsonify(state["history"][battery_id])
 
     if testing:
         @app.post("/api/test/reset")
         def api_reset():
             state["batteries"] = copy.deepcopy(SEED_BATTERIES)
+            state["history"] = _seed_history()
             state["tokens"].clear()
             return jsonify(status="reset")
 
@@ -145,12 +177,13 @@ def create_app(testing: bool = False) -> Flask:
             try:
                 value = float(request.form.get("measured_capacity_ah", ""))
                 calculate_soh(value, battery["nominal_capacity_ah"])
-                battery["measured_capacity_ah"] = value
+                save_measurement(battery, value)
                 message = "Measurement saved"
             except (ValueError, ValidationError) as exc:
                 error = str(exc) if isinstance(exc, ValidationError) else "Please enter a number"
         return render_template("detail.html", b=_with_status(battery), error=error,
-                               message=message, can_edit=can_edit)
+                               message=message, can_edit=can_edit,
+                               history=state["history"][battery_id])
 
     return app
 

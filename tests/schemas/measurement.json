@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Measurement",
+  "type": "object",
+  "required": ["measured_capacity_ah", "soh_percent", "status", "recorded_at"],
+  "additionalProperties": false,
+  "properties": {
+    "measured_capacity_ah": {"type": "number", "exclusiveMinimum": 0},
+    "soh_percent": {"type": "number", "minimum": 0, "maximum": 120},
+    "status": {"enum": ["OK", "WARNING", "CRITICAL"]},
+    "recorded_at": {"type": "string", "format": "date-time",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\+00:00$"}
+  }
+}
