@@ -148,3 +148,7 @@ def pytest_sessionfinish(session):
         lines.append(f"| {req_id} | {text} | {len(results)} | {verdict} |")
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "traceability.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # machine-readable copy for the KPI report (QA-5)
+    data = {req_id: [{"test": t, "outcome": o} for t, o in trace.get(req_id, [])]
+            for req_id in REQUIREMENTS}
+    (REPORTS / "traceability.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
