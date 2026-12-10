@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="20" time="0.058" timestamp="2026-12-10T22:11:52.675476+01:00" hostname="ci"><testcase classname="tests.unit.test_kpi_report" name="test_parse_junit_outcomes_and_levels" time="0.003" /><testcase classname="tests.unit.test_kpi_report" name="test_pass_rate_ignores_skipped_tests" time="0.001" /><testcase classname="tests.unit.test_kpi_report" name="test_pass_rate_of_empty_run_is_zero" time="0.000" /><testcase classname="tests.unit.test_kpi_report" name="test_requirement_coverage[trace0-100.0-uncovered0]" time="0.000" /><testcase classname="tests.unit.test_kpi_report" name="test_requirement_coverage[trace1-50.0-uncovered1]" time="0.001" /><testcase classname="tests.unit.test_kpi_report" name="test_requirement_coverage[trace2-0.0-uncovered2]" time="0.001" /><testcase classname="tests.unit.test_kpi_report" name="test_requirement_coverage[trace3-0.0-uncovered3]" time="0.000" /><testcase classname="tests.unit.test_kpi_report" name="test_flaky_test_is_detected_between_two_runs" time="0.001" /><testcase classname="tests.unit.test_kpi_report" name="test_report_flags_kpis_below_target" time="0.001" /><testcase classname="tests.unit.test_kpi_report" name="test_enforce_returns_exit_code_1_when_gates_fail" time="0.002" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_calculation[3.0-3.0-100.0]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_calculation[2.85-3.0-95.0]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_calculation[4.5-6.0-75.0]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_calculation[1.0-3.0-33.3]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_calculation[3.6-3.0-120.0]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[69.9-CRITICAL]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[70.0-WARNING]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[70.1-WARNING]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[79.9-WARNING]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[80.0-OK]" time="0.001"><failure message="AssertionError: assert 'WARNING' == 'OK'&#10;  &#10;  - OK&#10;  + WARNING">soh = 80.0, status = 'OK'
+
+    @pytest.mark.req("REQ-002")
+    @pytest.mark.parametrize("soh, status", [
+        # boundary values around the CRITICAL/WARNING threshold (70 %)
+        (69.9, "CRITICAL"), (70.0, "WARNING"), (70.1, "WARNING"),
+        # boundary values around the WARNING/OK threshold (80 %)
+        (79.9, "WARNING"), (80.0, "OK"), (80.1, "OK"),
+        # one representative per equivalence class
+        (35.0, "CRITICAL"), (75.0, "WARNING"), (95.0, "OK"),
+    ])
+    def test_soh_classification_boundaries(soh, status):
+&gt;       assert classify_soh(soh) == status
+E       AssertionError: assert 'WARNING' == 'OK'
+E         
+E         - OK
+E         + WARNING
+
+tests/unit/test_soh_domain.py:33: AssertionError</failure></testcase></testsuite></testsuites>

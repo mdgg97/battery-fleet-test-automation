@@ -24,3 +24,8 @@
 - **Done:** QA-4 merged through PR #10 (TDD, red → green, 76 tests); KPI definitions in `docs/process/KPIS.md` (quality, delivery and product KPIs with formula, target and source); `tools/kpi_report.py` calculates pass rate, requirement coverage, line coverage, flaky tests (two runs of the same commit) and duration on every CI run and fails the build when pass rate or requirement coverage drop below 100 %; the KPI tool has its own unit tests (86 tests in total)
 - **Today:** QA-6 – AI agent for CI failure triage
 - **Blockers:** none
+
+## Day 5 – AI failure triage agent (QA-6)
+- **Done:** QA-5 merged through PR #11; triage agent in `agents/`: rules extract hard evidence (exception, file:line, rerun result), a local LLM via Ollama gives a second opinion in JSON, a guardrail rejects invalid answers, hard evidence beats the model, disagreements are flagged for human review; bug report drafts instead of automatic filing; runs automatically in CI when a test job fails; built and tested on JUnit reports from four intentionally broken builds (all classified correctly); 107 tests
+- **Today:** QA-6 evaluation – labelled set of failures, accuracy of rules vs. local model
+- **Blockers:** none (decision: Ollama as the local model, no API key needed)

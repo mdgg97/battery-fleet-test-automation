@@ -25,6 +25,7 @@ end to end: test design, API and UI automation, traceability and CI.
 | **Debuggability** | On failure: full-page screenshot + Playwright trace (`npx playwright show-trace ...`) |
 | **Traceability** | `@pytest.mark.req("REQ-xxx")` links tests to [requirements](docs/requirements.json); a matrix is generated after every run |
 | **Quality KPIs** | Pass rate, requirement coverage, line coverage, flaky tests and duration calculated on every run ([definitions](docs/process/KPIS.md)) |
+| **AI agent** | [CI failure triage](docs/agents/TRIAGE_AGENT.md): classifies failed tests (product bug / test bug / flaky / environment) and drafts bug reports; local LLM via Ollama, rules verify the model, human in the loop |
 | **CI/CD** | GitHub Actions: lint gate, unit/API/UI suites in parallel, coverage gate (≥ 90 %), protected `main` |
 
 ## Built test-first: measurement history (QA-4)
@@ -35,6 +36,13 @@ The history feature was developed with TDD; the two commits of its pull request 
 
 The acceptance criteria live in [`features/measurement_history.feature`](features/measurement_history.feature),
 the API contract in [`tests/schemas/measurement.json`](tests/schemas/measurement.json).
+
+## AI failure triage (QA-6)
+
+When a test job fails, an agent classifies every failure and writes bug report drafts for a human
+to review. It was built on JUnit reports from real, intentionally broken builds – a changed
+threshold (product bug), a typo in a test, a wrong locator, an unreachable server – and
+classifies all of them correctly. Details and design: [docs/agents/TRIAGE_AGENT.md](docs/agents/TRIAGE_AGENT.md).
 
 ## A real bug found by the tests
 
@@ -60,6 +68,9 @@ tests/
   schemas/                JSON Schema used for contract tests
   ui/pages/               Page Objects (LoginPage, DashboardPage, BatteryDetailPage)
   ui/                     end-to-end browser tests
+  data/triage/            JUnit reports of intentionally broken builds (agent test data)
+agents/                   AI agents (LLM client: offline mock or local Ollama)
+tools/                    KPI report
 .github/workflows/        CI pipeline
 ```
 
@@ -71,7 +82,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 python -m playwright install chromium
 
-python -m pytest              # all 86 tests
+python -m pytest              # all 107 tests
 python -m pytest -m api       # only API tests
 python -m pytest -m ui        # only UI tests
 HEADED=1 python -m pytest -m ui   # watch the browser (PowerShell: $env:HEADED=1)
