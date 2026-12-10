@@ -24,6 +24,7 @@ end to end: test design, API and UI automation, traceability and CI.
 | **Test isolation** | Each test starts from the same seed data via a reset hook; a fresh browser context per test |
 | **Debuggability** | On failure: full-page screenshot + Playwright trace (`npx playwright show-trace ...`) |
 | **Traceability** | `@pytest.mark.req("REQ-xxx")` links tests to [requirements](docs/requirements.json); a matrix is generated after every run |
+| **Quality KPIs** | Pass rate, requirement coverage, line coverage, flaky tests and duration calculated on every run ([definitions](docs/process/KPIS.md)) |
 | **CI/CD** | GitHub Actions: lint gate, unit/API/UI suites in parallel, coverage gate (≥ 90 %), protected `main` |
 
 ## Built test-first: measurement history (QA-4)
@@ -70,7 +71,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 python -m playwright install chromium
 
-python -m pytest              # all 76 tests
+python -m pytest              # all 86 tests
 python -m pytest -m api       # only API tests
 python -m pytest -m ui        # only UI tests
 HEADED=1 python -m pytest -m ui   # watch the browser (PowerShell: $env:HEADED=1)
@@ -87,6 +88,7 @@ through a pull request with all checks green ([workflow](CONTRIBUTING.md)).
 | Unit / API / UI tests | pytest + Playwright, in parallel | any test fails | `python -m pytest -m unit` (or `api`, `ui`) |
 | Coverage | pytest-cov | line coverage of `app/` < 90 % | `python -m pytest --cov` |
 | Traceability | own pytest plugin | a test points to an unknown requirement | part of every run |
+| Quality KPIs | [`tools/kpi_report.py`](tools/kpi_report.py) | pass rate or requirement coverage < 100 % | `python -m tools.kpi_report --junit reports/junit.xml --traceability reports/traceability.json` |
 
 The coverage gate already paid off: it showed that the redirect of the battery detail page
 for logged-out users was never tested, and a test was added (QA-3).

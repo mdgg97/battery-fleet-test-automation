@@ -74,25 +74,26 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m playwright install --with-deps chromium
 
+      - name: First run of API + UI tests (for flaky-test detection)
+        run: python -m pytest -m "api or ui" --junitxml=reports/junit-rerun.xml
+
       - name: Full suite with coverage gate (fails below 90 %)
         run: python -m pytest --cov --cov-fail-under=90 --cov-report=term-missing --cov-report=xml:reports/coverage.xml
 
-      - name: Add coverage and traceability to job summary
+      - name: Quality KPIs (QA-5) – fails if pass rate or requirement coverage < 100 %
         if: always()
         run: |
-          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
-          import xml.etree.ElementTree as ET
-          try:
-              rate = float(ET.parse("reports/coverage.xml").getroot().get("line-rate")) * 100
-              print(f"## Line coverage: {rate:.1f} % (gate: 90 %)\n")
-          except Exception:
-              print("## Line coverage: not available\n")
-          EOF
+          status=0   # the shell runs with -e: capture the exit code instead of aborting
+          python -m tools.kpi_report --junit reports/junit.xml --rerun-junit reports/junit-rerun.xml \
+            --traceability reports/traceability.json --coverage reports/coverage.xml \
+            --enforce > reports/kpis.md || status=$?
+          cat reports/kpis.md >> "$GITHUB_STEP_SUMMARY"
           if [ -f reports/traceability.md ]; then cat reports/traceability.md >> "$GITHUB_STEP_SUMMARY"; fi
+          exit $status
 
-      - name: Upload coverage report
+      - name: Upload coverage and KPI reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: coverage
+          name: coverage-and-kpis
           path: reports/

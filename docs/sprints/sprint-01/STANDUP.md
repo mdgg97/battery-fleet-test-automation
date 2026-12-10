@@ -19,3 +19,8 @@
 - **Done:** QA-3 merged through PR #9 (all five gates green), `main` protected; QA-4 built test-first: 13 failing API/UI tests committed first (red), then the implementation (green); new endpoint `GET /api/batteries/<id>/measurements` with a JSON schema; history table on the detail page; 76 tests, REQ-011 ✅
 - **Today:** QA-5 – quality KPIs from every CI run
 - **Blockers:** pushes go through Deniz's machine (Claude GitHub app not installed on the repo) – works, but every merge needs a short manual step
+
+## Day 4 – quality KPIs (QA-5)
+- **Done:** QA-4 merged through PR #10 (TDD, red → green, 76 tests); KPI definitions in `docs/process/KPIS.md` (quality, delivery and product KPIs with formula, target and source); `tools/kpi_report.py` calculates pass rate, requirement coverage, line coverage, flaky tests (two runs of the same commit) and duration on every CI run and fails the build when pass rate or requirement coverage drop below 100 %; the KPI tool has its own unit tests (86 tests in total)
+- **Today:** QA-6 – AI agent for CI failure triage
+- **Blockers:** none
