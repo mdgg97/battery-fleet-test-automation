@@ -29,3 +29,8 @@
 - **Done:** QA-5 merged through PR #11; triage agent in `agents/`: rules extract hard evidence (exception, file:line, rerun result), a local LLM via Ollama gives a second opinion in JSON, a guardrail rejects invalid answers, hard evidence beats the model, disagreements are flagged for human review; bug report drafts instead of automatic filing; runs automatically in CI when a test job fails; built and tested on JUnit reports from four intentionally broken builds (all classified correctly); 107 tests
 - **Today:** QA-6 evaluation – labelled set of failures, accuracy of rules vs. local model
 - **Blockers:** none (decision: Ollama as the local model, no API key needed)
+
+## Day 6 – evaluation of the triage agent (QA-6)
+- **Done:** QA-6 agent merged through PR #12; labelled evaluation set of 18 real failures from intentionally broken builds (7 product bugs, 7 test bugs, 2 environment, 2 flaky); `agents/evaluate.py` compares rules, LLM and agent and counts silent errors; rules v1 83.3 % → v2 94.4 % after fixing two gaps the evaluation exposed (schema violations; typo imports vs. missing dependencies); one known limit documented (wrong expected value in a test); the evaluation also found a bug in our own traceability plugin (unknown requirement IDs aborted the session invisibly) – fixed; regression guard in the unit tests; 114 tests
+- **Today:** run the evaluation with the local model (Ollama) and compare; then sprint review, retro and release v0.1.0 (QA-8)
+- **Blockers:** none

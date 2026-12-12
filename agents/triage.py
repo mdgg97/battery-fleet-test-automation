@@ -37,8 +37,21 @@ CONFIDENCES = ("high", "medium", "low")
 
 ENVIRONMENT_SIGNS = (
     "ConnectionError", "Connection refused", "Max retries exceeded", "Executable doesn't exist",
-    "ModuleNotFoundError", "No space left on device", "Name or service not known", "BrowserType.launch",
+    "No space left on device", "Name or service not known", "BrowserType.launch",
 )
+REPO_ROOT = Path(__file__).resolve().parent.parent
+MISSING_MODULE = re.compile(r"No module named '([\w.]+)'")
+
+
+def declared_dependencies(root: Path = REPO_ROOT) -> set[str]:
+    """Top-level module names of the packages listed in requirements*.txt."""
+    names = set()
+    for req in root.glob("requirements*.txt"):
+        for line in req.read_text(encoding="utf-8").splitlines():
+            line = line.split("#")[0].strip()
+            if line and not line.startswith("-"):
+                names.add(re.split(r"[<>=!~\[ ;]", line, maxsplit=1)[0].lower().replace("-", "_"))
+    return names
 # exceptions that, raised inside test code, almost always mean the test itself is broken
 TEST_CODE_ERRORS = {"NameError": "high", "SyntaxError": "high", "ImportError": "high",
                     "UnboundLocalError": "high", "AttributeError": "medium", "TypeError": "medium"}
@@ -118,6 +131,14 @@ class Verdict:
 def classify_by_rules(f: Failure) -> Verdict:
     if f.passed_on_rerun:
         return Verdict("FLAKY", "high", "The same commit passed this test on another run.", True)
+    missing = MISSING_MODULE.search(f.text)
+    if missing:
+        module = missing.group(1).split(".")[0].lower()
+        if module in declared_dependencies():
+            return Verdict("ENVIRONMENT", "high", f"Declared dependency '{module}' is not installed "
+                           "on the runner.", True)
+        return Verdict("TEST_BUG", "high", f"The test imports '{module}', which is not a declared "
+                       "dependency – most likely a typo in the import.")
     for sign in ENVIRONMENT_SIGNS:
         if sign in f.text:
             return Verdict("ENVIRONMENT", "high",
@@ -144,6 +165,9 @@ def classify_by_rules(f: Failure) -> Verdict:
                        "or the selector is wrong – check the page object.")
     if re.search(r"Timeout \d+ms exceeded", f.text):
         return Verdict("FLAKY", "low", "Timing-related failure; rerun to confirm before filing a bug.")
+    if "jsonschema.exceptions.ValidationError" in f.text:
+        return Verdict("PRODUCT_BUG", "high",
+                       "The API response violates its JSON schema (contract break).")
     if in_app_code:
         return Verdict("PRODUCT_BUG", "high",
                        f"{f.exception} raised inside the application ({loc[0]}:{loc[1]}).")

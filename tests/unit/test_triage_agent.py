@@ -146,3 +146,19 @@ def test_backend_selection(monkeypatch):
     assert make_llm(lambda s, p: "").name == "ollama"
     with pytest.raises(ValueError):
         make_llm(lambda s, p: "", "gpt-x")
+
+
+@pytest.mark.parametrize("module, category", [
+    ("jsonschema", "ENVIRONMENT"),     # declared in requirements.txt but not installed
+    ("jsonschemaa", "TEST_BUG"),       # not a dependency at all: typo in the import
+])
+def test_missing_module_is_judged_by_declared_dependencies(module, category):
+    f = Failure("tests.api.test_x", "error", "collection failure",
+                f"E   ModuleNotFoundError: No module named '{module}'")
+    assert classify_by_rules(f).category == category
+
+
+def test_schema_violation_is_a_product_bug():
+    f = Failure("tests.api.test_x::test_y", "failure",
+                "jsonschema.exceptions.ValidationError: 'status' is a required property", "")
+    assert classify_by_rules(f).category == "PRODUCT_BUG"

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="13" time="12.051" timestamp="2026-12-12T21:37:55.909195+01:00" hostname="ci"><testcase classname="tests.ui.test_fleet_ui" name="test_dashboard_shows_correct_status[BAT-001-OK]" time="1.281" /><testcase classname="tests.ui.test_fleet_ui" name="test_dashboard_shows_correct_status[BAT-002-WARNING]" time="0.362" /><testcase classname="tests.ui.test_fleet_ui" name="test_dashboard_shows_correct_status[BAT-003-CRITICAL]" time="0.318" /><testcase classname="tests.ui.test_fleet_ui" name="test_dashboard_shows_correct_status[BAT-004-OK]" time="0.315" /><testcase classname="tests.ui.test_fleet_ui" name="test_filter_dashboard_by_status[OK-expected0]" time="0.443" /><testcase classname="tests.ui.test_fleet_ui" name="test_filter_dashboard_by_status[WARNING-expected1]" time="0.447" /><testcase classname="tests.ui.test_fleet_ui" name="test_filter_dashboard_by_status[CRITICAL-expected2]" time="0.430" /><testcase classname="tests.ui.test_fleet_ui" name="test_new_measurement_updates_status_end_to_end" time="5.620"><failure message="AssertionError: Locator expected to have text 'Measurement saved'&#10;Actual value: Saved &#10;Call log:&#10;  - Expect &quot;to_have_text&quot; get_by_test_id(&quot;form-message&quot;) with timeout 5000ms&#10;  - waiting for get_by_test_id(&quot;form-message&quot;)&#10;    14 × locator resolved to &lt;p role=&quot;status&quot; class=&quot;message&quot; data-testid=&quot;form-message&quot;&gt;Saved&lt;/p&gt;&#10;       - unexpected value &quot;Saved&quot;&#10;&#10;Aria snapshot:&#10;- status: Saved">page = &lt;Page url='http://127.0.0.1:40823/battery/BAT-001'&gt;
+logged_in_as = &lt;function logged_in_as.&lt;locals&gt;._login at 0x7fb390589c60&gt;
+
+    @pytest.mark.req("REQ-009", "REQ-002")
+    def test_new_measurement_updates_status_end_to_end(page, logged_in_as):
+        """User journey: dashboard -&gt; detail -&gt; record measurement -&gt; back to dashboard."""
+        dashboard = logged_in_as()
+        dashboard.open_battery("BAT-001")
+    
+        detail = BatteryDetailPage(page)
+        expect(detail.battery_id).to_have_text("BAT-001")
+        expect(detail.status).to_have_text("OK")
+    
+        detail.record_measurement("2.2")             # 2.2 / 3.0 = 73.3 %
+&gt;       expect(detail.message).to_have_text("Measurement saved")
+E       AssertionError: Locator expected to have text 'Measurement saved'
+E       Actual value: Saved 
+E       Call log:
+E         - Expect "to_have_text" get_by_test_id("form-message") with timeout 5000ms
+E         - waiting for get_by_test_id("form-message")
+E           14 × locator resolved to &lt;p role="status" class="message" data-testid="form-message"&gt;Saved&lt;/p&gt;
+E              - unexpected value "Saved"
+E       
+E       Aria snapshot:
+E       - status: Saved
+
+tests/ui/test_fleet_ui.py:46: AssertionError</failure></testcase><testcase classname="tests.ui.test_fleet_ui" name="test_invalid_measurement_shows_error[abc-Please enter a number]" time="0.477" /><testcase classname="tests.ui.test_fleet_ui" name="test_invalid_measurement_shows_error[0-measured capacity must be greater than 0]" time="0.540" /><testcase classname="tests.ui.test_fleet_ui" name="test_invalid_measurement_shows_error[3.7-measured capacity is above 120 % of nominal capacity]" time="0.511" /><testcase classname="tests.ui.test_fleet_ui" name="test_viewer_sees_read_only_detail_page" time="0.442" /><testcase classname="tests.ui.test_fleet_ui" name="test_unknown_battery_page_returns_404" time="0.807" /></testsuite></testsuites>

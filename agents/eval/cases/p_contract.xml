@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="9" time="0.723" timestamp="2026-12-12T21:38:08.425110+01:00" hostname="ci"><testcase classname="tests.api.test_batteries_api" name="test_list_matches_contract" time="0.014"><failure message="jsonschema.exceptions.ValidationError: 'status' is a required property&#10;&#10;Failed validating 'required' in schema:&#10;    {'$schema': 'https://json-schema.org/draft/2020-12/schema',&#10;     'title': 'Battery',&#10;     'type': 'object',&#10;     'required': ['id',&#10;                  'model',&#10;                  'nominal_capacity_ah',&#10;                  'measured_capacity_ah',&#10;                  'soh_percent',&#10;                  'status'],&#10;     'additionalProperties': False,&#10;     'properties': {'id': {'type': 'string', 'pattern': '^BAT-[0-9]{3}$'},&#10;                    'model': {'type': 'string', 'minLength': 1},&#10;                    'nominal_capacity_ah': {'type': 'number',&#10;                                            'exclusiveMinimum': 0},&#10;                    'measured_capacity_ah': {'type': 'number',&#10;                                             'exclusiveMinimum': 0},&#10;                    'soh_percent': {'type': 'number',&#10;                                    'minimum': 0,&#10;                                    'maximum': 120},&#10;                    'status': {'enum': ['OK', 'WARNING', 'CRITICAL']}}}&#10;&#10;On instance:&#10;    {'id': 'BAT-001',&#10;     'measured_capacity_ah': 2.85,&#10;     'model': 'NMC 18650',&#10;     'nominal_capacity_ah': 3.0,&#10;     'soh_percent': 95.0}">editor_api = &lt;tests.conftest.ApiClient object at 0x7f0366306ba0&gt;
+
+    @pytest.mark.req("REQ-006")
+    def test_list_matches_contract(editor_api):
+        resp = editor_api.get("/api/batteries")
+        assert resp.status_code == 200
+        assert resp.headers["Content-Type"].startswith("application/json")
+        batteries = resp.json()
+        assert len(batteries) == 4
+        for battery in batteries:
+&gt;           validate(instance=battery, schema=SCHEMA)
+
+tests/api/test_batteries_api.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+instance = {'id': 'BAT-001', 'measured_capacity_ah': 2.85, 'model': 'NMC 18650', 'nominal_capacity_ah': 3.0, ...}
+schema = {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'title': 'Battery', 'type': 'object', 'required': ['id', 'model', 'nominal_capacity_ah', 'measured_capacity_ah', 'soh_percent', 'status'], ...}
+cls = &lt;class 'jsonschema.validators.Draft202012Validator'&gt;, args = ()
+kwargs = {}
+
+    def validate(instance, schema, cls=None, *args, **kwargs):  # noqa: D417
+        """
+        Validate an instance under the given schema.
+    
+            &gt;&gt;&gt; validate([2, 3, 4], {"maxItems": 2})
+            Traceback (most recent call last):
+                ...
+            ValidationError: [2, 3, 4] is too long
+    
+        :func:`~jsonschema.validators.validate` will first verify that the
+        provided schema is itself valid, since not doing so can lead to less
+        obvious error messages and fail in less obvious or consistent ways.
+    
+        If you know you have a valid schema already, especially
+        if you intend to validate multiple instances with
+        the same schema, you likely would prefer using the
+        `jsonschema.protocols.Validator.validate` method directly on a
+        specific validator (e.g. ``Draft202012Validator.validate``).
+    
+    
+        Arguments:
+    
+            instance:
+    
+                The instance to validate
+    
+            schema:
+    
+                The schema to validate with
+    
+            cls (jsonschema.protocols.Validator):
+    
+                The class that will be used to validate the instance.
+    
+        If the ``cls`` argument is not provided, two things will happen
+        in accordance with the specification. First, if the schema has a
+        :kw:`$schema` keyword containing a known meta-schema [#]_ then the
+        proper validator will be used. The specification recommends that
+        all schemas contain :kw:`$schema` properties for this reason. If no
+        :kw:`$schema` property is found, the default validator class is the
+        latest released draft.
+    
+        Any other provided positional and keyword arguments will be passed
+        on when instantiating the ``cls``.
+    
+        Raises:
+    
+            `jsonschema.exceptions.ValidationError`:
+    
+                if the instance is invalid
+    
+            `jsonschema.exceptions.SchemaError`:
+    
+                if the schema itself is invalid
+    
+        .. rubric:: Footnotes
+        .. [#] known by a validator registered with
+            `jsonschema.validators.validates`
+    
+        """
+        if cls is None:
+            cls = validator_for(schema)
+    
+        cls.check_schema(schema)
+        validator = cls(schema, *args, **kwargs)
+        error = exceptions.best_match(validator.iter_errors(instance))
+        if error is not None:
+&gt;           raise error
+E           jsonschema.exceptions.ValidationError: 'status' is a required property
+E           
+E           Failed validating 'required' in schema:
+E               {'$schema': 'https://json-schema.org/draft/2020-12/schema',
+E                'title': 'Battery',
+E                'type': 'object',
+E                'required': ['id',
+E                             'model',
+E                             'nominal_capacity_ah',
+E                             'measured_capacity_ah',
+E                             'soh_percent',
+E                             'status'],
+E                'additionalProperties': False,
+E                'properties': {'id': {'type': 'string', 'pattern': '^BAT-[0-9]{3}$'},
+E                               'model': {'type': 'string', 'minLength': 1},
+E                               'nominal_capacity_ah': {'type': 'number',
+E                                                       'exclusiveMinimum': 0},
+E                               'measured_capacity_ah': {'type': 'number',
+E                                                        'exclusiveMinimum': 0},
+E                               'soh_percent': {'type': 'number',
+E                                               'minimum': 0,
+E                                               'maximum': 120},
+E                               'status': {'enum': ['OK', 'WARNING', 'CRITICAL']}}}
+E           
+E           On instance:
+E               {'id': 'BAT-001',
+E                'measured_capacity_ah': 2.85,
+E                'model': 'NMC 18650',
+E                'nominal_capacity_ah': 3.0,
+E                'soh_percent': 95.0}
+
+/opt/hostedtoolcache/Python/3.12/x64/lib/python3.12/site-packages/jsonschema/validators.py:1332: ValidationError</failure></testcase><testcase classname="tests.api.test_batteries_api" name="test_invalid_measurements_are_rejected[payload0-422]" time="0.013" /><testcase classname="tests.api.test_batteries_api" name="test_invalid_measurements_are_rejected[payload1-422]" time="0.008" /><testcase classname="tests.api.test_batteries_api" name="test_invalid_measurements_are_rejected[payload2-422]" time="0.008" /><testcase classname="tests.api.test_batteries_api" name="test_invalid_measurements_are_rejected[payload3-400]" time="0.007" /><testcase classname="tests.api.test_batteries_api" name="test_invalid_measurements_are_rejected[payload4-400]" time="0.007" /><testcase classname="tests.api.test_batteries_api" name="test_invalid_measurements_are_rejected[payload5-400]" time="0.008" /><testcase classname="tests.api.test_batteries_api" name="test_unknown_battery_returns_404[get-/api/batteries/BAT-999]" time="0.005" /><testcase classname="tests.api.test_batteries_api" name="test_unknown_battery_returns_404[post-/api/batteries/BAT-999/measurements]" time="0.506" /></testsuite></testsuites>

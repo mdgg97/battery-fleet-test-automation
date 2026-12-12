@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="2.164" timestamp="2026-12-12T21:38:42.459615+01:00" hostname="ci"><testcase classname="tests.ui.test_login_ui" name="test_successful_login_shows_dashboard" time="0.552"><failure message="AttributeError: 'Locator' object has no attribute 'clik'. Did you mean: 'click'?">page = &lt;Page url='http://127.0.0.1:40359/'&gt;
+logged_in_as = &lt;function logged_in_as.&lt;locals&gt;._login at 0x7fc97f2ee0c0&gt;
+
+    @pytest.mark.req("REQ-008")
+    def test_successful_login_shows_dashboard(page, logged_in_as):
+&gt;       dashboard = logged_in_as("tester", "battery123")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/ui/test_login_ui.py:13: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/ui/conftest.py:11: in _login
+    LoginPage(page).open().login(username, password)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;tests.ui.pages.login_page.LoginPage object at 0x7fc97f2d23c0&gt;
+username = 'tester', password = 'battery123'
+
+    def login(self, username: str, password: str) -&gt; None:
+        self.username.fill(username)
+        self.password.fill(password)
+&gt;       self.submit.clik()
+        ^^^^^^^^^^^^^^^^
+E       AttributeError: 'Locator' object has no attribute 'clik'. Did you mean: 'click'?
+
+tests/ui/pages/login_page.py:19: AttributeError</failure></testcase><testcase classname="tests.ui.test_login_ui" name="test_dashboard_requires_login" time="0.131" /><testcase classname="tests.ui.test_login_ui" name="test_detail_page_requires_login" time="0.148" /></testsuite></testsuites>

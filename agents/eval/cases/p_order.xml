@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="10" time="0.674" timestamp="2026-12-12T21:38:11.054767+01:00" hostname="ci"><testcase classname="tests.api.test_history_api" name="test_new_battery_history_contains_initial_measurement" time="0.017" /><testcase classname="tests.api.test_history_api" name="test_history_entries_match_contract" time="0.015" /><testcase classname="tests.api.test_history_api" name="test_history_is_newest_first" time="0.015"><failure message="assert [2.85, 2.8, 2.6] == [2.6, 2.8, 2.85]&#10;  &#10;  At index 0 diff: 2.85 != 2.6&#10;  Use -v to get more diff">editor_api = &lt;tests.conftest.ApiClient object at 0x7fd7fb197110&gt;
+
+    @pytest.mark.req("REQ-011")
+    def test_history_is_newest_first(editor_api):
+        assert record(editor_api, 2.8).status_code == 201
+        assert record(editor_api, 2.6).status_code == 201
+        history = editor_api.get(HISTORY).json()
+&gt;       assert [e["measured_capacity_ah"] for e in history] == [2.6, 2.8, 2.85]
+E       assert [2.85, 2.8, 2.6] == [2.6, 2.8, 2.85]
+E         
+E         At index 0 diff: 2.85 != 2.6
+E         Use -v to get more diff
+
+tests/api/test_history_api.py:42: AssertionError</failure></testcase><testcase classname="tests.api.test_history_api" name="test_rejected_measurements_are_not_stored[payload0]" time="0.010" /><testcase classname="tests.api.test_history_api" name="test_rejected_measurements_are_not_stored[payload1]" time="0.010" /><testcase classname="tests.api.test_history_api" name="test_rejected_measurements_are_not_stored[payload2]" time="0.008" /><testcase classname="tests.api.test_history_api" name="test_viewer_can_read_history" time="0.008" /><testcase classname="tests.api.test_history_api" name="test_history_requires_token" time="0.005" /><testcase classname="tests.api.test_history_api" name="test_history_of_unknown_battery_returns_404" time="0.007" /><testcase classname="tests.api.test_history_api" name="test_histories_are_kept_per_battery" time="0.509" /></testsuite></testsuites>

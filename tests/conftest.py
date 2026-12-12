@@ -122,9 +122,18 @@ def pytest_runtest_makereport(item, call):
     if rep.when == "call" or (rep.when == "setup" and rep.outcome != "passed"):
         for marker in item.iter_markers("req"):
             for req_id in marker.args:
-                if req_id not in REQUIREMENTS:
-                    raise pytest.UsageError(f"{item.nodeid}: unknown requirement {req_id}")
-                item.config._trace.setdefault(req_id, []).append((item.nodeid, rep.outcome))
+                if req_id in REQUIREMENTS:
+                    item.config._trace.setdefault(req_id, []).append((item.nodeid, rep.outcome))
+
+
+def pytest_runtest_setup(item):
+    """A test that points to an unknown requirement fails visibly (it shows up in the JUnit
+    report and the triage agent sees it) instead of aborting the whole session."""
+    for marker in item.iter_markers("req"):
+        unknown = [r for r in marker.args if r not in REQUIREMENTS]
+        if unknown:
+            pytest.fail(f"unknown requirement {', '.join(unknown)} (see docs/requirements.json)",
+                        pytrace=False)
 
 
 def pytest_sessionfinish(session):

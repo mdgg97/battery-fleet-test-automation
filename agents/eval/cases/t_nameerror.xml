@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="10" time="0.588" timestamp="2026-12-12T21:38:21.737856+01:00" hostname="ci"><testcase classname="tests.api.test_auth_api" name="test_login_returns_token_and_role" time="0.013"><failure message="NameError: name 'bodyy' is not defined">api = &lt;tests.conftest.ApiClient object at 0x7f01ae837b60&gt;
+
+    @pytest.mark.req("REQ-004")
+    def test_login_returns_token_and_role(api):
+        resp = api.login("tester", "battery123")
+        assert resp.status_code == 200
+        body = resp.json()
+        assert len(body["token"]) == 32
+&gt;       assert bodyy["role"] == "editor"
+               ^^^^^
+E       NameError: name 'bodyy' is not defined
+
+tests/api/test_auth_api.py:14: NameError</failure></testcase><testcase classname="tests.api.test_auth_api" name="test_invalid_credentials_return_401[tester-wrong]" time="0.006" /><testcase classname="tests.api.test_auth_api" name="test_invalid_credentials_return_401[unknown-battery123]" time="0.005" /><testcase classname="tests.api.test_auth_api" name="test_invalid_credentials_return_401[-]" time="0.005" /><testcase classname="tests.api.test_auth_api" name="test_invalid_credentials_return_401[None-None]" time="0.004" /><testcase classname="tests.api.test_auth_api" name="test_requests_without_valid_token_are_rejected[None]" time="0.004" /><testcase classname="tests.api.test_auth_api" name="test_requests_without_valid_token_are_rejected[Bearer ]" time="0.004" /><testcase classname="tests.api.test_auth_api" name="test_requests_without_valid_token_are_rejected[Bearer invalid-token]" time="0.004" /><testcase classname="tests.api.test_auth_api" name="test_requests_without_valid_token_are_rejected[Basic abc]" time="0.005" /><testcase classname="tests.api.test_auth_api" name="test_viewer_cannot_record_measurement" time="0.509" /></testsuite></testsuites>
