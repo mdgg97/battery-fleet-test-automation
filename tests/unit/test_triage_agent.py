@@ -74,11 +74,20 @@ def answer(category, confidence="high"):
                                             "reason": "model says so"}))
 
 
-def test_llm_opinion_is_used_but_disagreement_is_flagged_for_review():
+def test_rules_decide_and_llm_disagreement_is_flagged_for_review():
+    """Policy v2: the LLM cannot overrule a rule it disagrees with – it can only ask a human."""
     result = triage(first_failure("product_bug.xml"), answer("TEST_BUG"))
-    assert result.category == "TEST_BUG"
-    assert result.rule_category == "PRODUCT_BUG"
+    assert result.category == "PRODUCT_BUG"
+    assert result.llm_category == "TEST_BUG"
     assert result.needs_human_review is True
+
+
+def test_llm_decides_when_no_rule_matches():
+    unknown = Failure("tests.api.test_x::test_y", "failure", "something odd happened", "")
+    result = triage(unknown, answer("ENVIRONMENT", "medium"))
+    assert result.rule_category == "UNKNOWN"
+    assert result.category == "ENVIRONMENT"
+    assert "decided by the LLM" in result.reason
 
 
 def test_hard_evidence_beats_the_llm():

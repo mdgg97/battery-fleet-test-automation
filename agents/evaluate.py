@@ -9,6 +9,8 @@ intentionally broken build – and compares three verdicts with the expected cat
 
     python -m agents.evaluate                       # offline mock (LLM answers like the rules)
     python -m agents.evaluate --llm ollama          # local model through Ollama
+    python -m agents.evaluate --replay docs/agents/EVALUATION_OLLAMA.json
+        # re-decide with the current policy, using the LLM answers recorded in an earlier run
 """
 
 from __future__ import annotations
@@ -20,7 +22,7 @@ import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from agents.llm import LLMClient, make_llm
+from agents.llm import LLMClient, MockLLM, make_llm
 from agents.triage import CATEGORIES, classify_by_rules, parse_failures, passed_tests, rules_as_llm, triage
 
 EVAL_DIR = Path(__file__).parent / "eval"
@@ -42,18 +44,33 @@ def load_cases(eval_dir: Path = EVAL_DIR) -> list[dict]:
     return json.loads((eval_dir / "labels.json").read_text(encoding="utf-8"))
 
 
-def evaluate(llm: LLMClient, eval_dir: Path = EVAL_DIR) -> list[CaseResult]:
+def replay_llm(recorded: dict[str, str | None], case_id: str) -> MockLLM:
+    """Answer exactly as the model did in a recorded run (None = the answer was rejected)."""
+    category = recorded.get(case_id)
+    answer = (json.dumps({"category": category, "confidence": "medium", "reason": "recorded answer"})
+              if category else "rejected")
+    return MockLLM(lambda system, prompt: answer, name="replay")
+
+
+def evaluate(llm: LLMClient | None, eval_dir: Path = EVAL_DIR,
+             recorded: dict[str, str | None] | None = None, progress: bool = False) -> list[CaseResult]:
     results = []
-    for case in load_cases(eval_dir):
+    cases = load_cases(eval_dir)
+    for i, case in enumerate(cases, 1):
+        case_llm = replay_llm(recorded, case["id"]) if recorded is not None else llm
         failure = parse_failures(eval_dir / "cases" / f"{case['id']}.xml")[0]
         if case.get("rerun"):
             failure.passed_on_rerun = failure.test_id in passed_tests(eval_dir / "cases" / case["rerun"])
         rules = classify_by_rules(failure).category
         start = time.perf_counter()
-        decision = triage(failure, llm)
+        decision = triage(failure, case_llm)
         results.append(CaseResult(case["id"], case["expected"], rules, decision.llm_category,
                                   decision.category, decision.needs_human_review,
                                   round(time.perf_counter() - start, 2), case["mutation"]))
+        if progress:
+            ok = "ok " if decision.category == case["expected"] else "XX "
+            print(f"[{i:2}/{len(cases)}] {ok}{case['id']:<14} {decision.category:<12} "
+                  f"{results[-1].seconds:.1f}s", file=sys.stderr, flush=True)
     return results
 
 
@@ -100,10 +117,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Evaluate the triage agent on the labelled set.")
     parser.add_argument("--llm", choices=["mock", "ollama"], help="overrides QA_AGENT_LLM")
     parser.add_argument("--out", type=Path, default=Path("reports/eval/evaluation.md"))
+    parser.add_argument("--replay", type=Path,
+                        help="JSON of an earlier run: reuse its LLM answers instead of calling a model")
     args = parser.parse_args(argv)
-    llm = make_llm(rules_as_llm, args.llm)
-    model = llm.name if llm.name == "mock" else f"ollama/{getattr(llm, 'model', '?')}"
-    results = evaluate(llm)
+    if args.replay:
+        recorded = {r["id"]: r["llm"] for r in json.loads(args.replay.read_text(encoding="utf-8"))}
+        llm, model = None, f"replay of {args.replay.name} with the current decision policy"
+    else:
+        recorded = None
+        llm = make_llm(rules_as_llm, args.llm)
+        model = llm.name if llm.name == "mock" else f"ollama/{getattr(llm, 'model', '?')}"
+    results = evaluate(llm, recorded=recorded, progress=True)
     report = to_markdown(results, model)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(report, encoding="utf-8")

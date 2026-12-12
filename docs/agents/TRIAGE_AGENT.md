@@ -14,7 +14,7 @@ flowchart LR
     E --> L[LLM verdict<br>local Ollama model]
     L --> G{Guardrail:<br>valid JSON,<br>allowed values?}
     G -- no --> R
-    G -- yes --> D{Decision}
+    G -- yes --> D{Decision<br>rules decide,<br>LLM reviews}
     R --> D
     D --> S[Summary in the CI job]
     D --> B[Bug report drafts<br>human reviews before filing]
@@ -22,7 +22,7 @@ flowchart LR
 
 | Principle | How it is implemented |
 |---|---|
-| Facts beat opinions | Hard evidence (passed on rerun, connection refused) always overrides the LLM |
+| Rules decide, the LLM reviews | The rules decide whenever they recognise a failure; the LLM decides only what no rule matches. Changed after the [evaluation](EVALUATION.md) showed that letting the LLM overrule the rules lowered accuracy from 94.4 % to 83.3 % |
 | Never trust free text | The model must answer in JSON with allowed categories; anything else is rejected and the rule-based verdict is used |
 | Disagreement is visible | When rules and LLM disagree, or confidence is low, the failure is marked *needs human review* |
 | Human in the loop | The agent never files issues; it writes drafts with a ready `gh issue create` command |
@@ -66,4 +66,4 @@ Output: `reports/triage/summary.md`, `triage.json` and `drafts/BUG-xx.md`.
 - A wrong expected value in a test looks like a product bug; only a human who knows the
   requirement can tell. The bug draft therefore links the requirement ID.
 - Accuracy is measured on 18 labelled failures from intentionally broken builds:
-  [EVALUATION.md](EVALUATION.md) (rules: 94.4 %, one known limit).
+  [EVALUATION.md](EVALUATION.md) (rules and agent: 94.4 %, llama3.1 alone: 83.3 %, one known limit).

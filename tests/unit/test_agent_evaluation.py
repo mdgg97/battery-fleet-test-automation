@@ -38,3 +38,15 @@ def test_invalid_llm_answers_do_not_break_the_agent():
     results = evaluate(MockLLM(lambda s, p: "no idea"))
     assert all(r.llm is None for r in results)
     assert accuracy(results, "final") == accuracy(results, "rules")
+
+
+def test_replay_of_recorded_llm_answers_uses_the_current_policy():
+    """llama3.1 answers recorded on a developer machine: with policy v2 the agent is as good as
+    the rules (94.4 %) although the model alone is worse (83.3 %)."""
+    recorded = {"t_requirement": "PRODUCT_BUG", "f_timeout": "ENVIRONMENT", "t_expected": "PRODUCT_BUG"}
+    results = evaluate(None, recorded=recorded)
+    by_id = {r.id: r for r in results}
+    assert by_id["t_requirement"].final == "TEST_BUG" and by_id["t_requirement"].needs_review
+    assert by_id["f_timeout"].final == "FLAKY" and by_id["f_timeout"].needs_review
+    assert by_id["p_role"].llm is None                     # not recorded -> treated as rejected
+    assert accuracy(results, "final") == 94.4

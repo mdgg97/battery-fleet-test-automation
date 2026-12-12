@@ -12,8 +12,9 @@ How it works – the LLM proposes, deterministic code verifies:
 1. Rules extract hard evidence (exception type, file and line, rerun result) and classify.
 2. The LLM (local Ollama model, or the offline mock in CI) classifies the same failure
    and must answer in a fixed JSON format; invalid answers are rejected.
-3. Hard evidence always wins (a test that passed on rerun *is* flaky). When the LLM and the
-   rules disagree, the failure is flagged for human review.
+3. The rules decide whenever they recognise the failure; the LLM decides only what no rule
+   matches. When the LLM and the rules disagree, the failure is flagged for human review.
+   (Policy v2 – v1 let the LLM overrule the rules and lowered accuracy from 94.4 % to 83.3 %.)
 4. The agent never files anything: it writes bug report drafts that a human reviews.
 
     python -m agents.triage --junit reports/junit.xml --traceability reports/traceability.json
@@ -240,12 +241,15 @@ class Triage:
 def triage(f: Failure, llm: LLMClient) -> Triage:
     rule = classify_by_rules(f)
     llm_verdict = parse_llm_answer(llm.complete(SYSTEM_PROMPT, build_prompt(f)))
+    # Decision policy v2 (changed after the evaluation, see docs/agents/EVALUATION.md):
+    # the rules decide whenever they recognise the failure; the LLM decides only what the rules
+    # cannot classify, and otherwise acts as a reviewer – a disagreement sends it to a human.
     if llm_verdict is None:
         final, note = rule, " (LLM answer rejected by the guardrail; rule-based verdict used)"
-    elif rule.hard_evidence:
-        final, note = rule, ""          # facts beat opinions
+    elif rule.category == "UNKNOWN":
+        final, note = llm_verdict, " (decided by the LLM: no rule matched)"
     else:
-        final, note = llm_verdict, ""
+        final, note = rule, ""
     disagree = llm_verdict is not None and llm_verdict.category != rule.category
     loc = f.location
     return Triage(

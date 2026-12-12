@@ -46,7 +46,9 @@ Design: [docs/agents/TRIAGE_AGENT.md](docs/agents/TRIAGE_AGENT.md).
 
 **Evaluated, not just demoed:** on 18 labelled failures from intentionally broken builds the
 rules reach 94.4 % accuracy (83.3 % before the evaluation exposed two rule gaps), with one
-known limit documented. The evaluation also found a bug in the project's own test tooling.
+known limit documented. With a local LLM (llama3.1 via Ollama) the measurement showed that letting
+the model overrule the rules **lowered** accuracy to 83.3 % – so the model's role was changed to
+reviewer, back to 94.4 %. The evaluation also found a bug in the project's own test tooling.
 Results and method: [docs/agents/EVALUATION.md](docs/agents/EVALUATION.md).
 
 ## A real bug found by the tests
@@ -87,7 +89,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 python -m playwright install chromium
 
-python -m pytest              # all 114 tests
+python -m pytest              # all 116 tests
 python -m pytest -m api       # only API tests
 python -m pytest -m ui        # only UI tests
 HEADED=1 python -m pytest -m ui   # watch the browser (PowerShell: $env:HEADED=1)

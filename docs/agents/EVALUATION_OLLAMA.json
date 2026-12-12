@@ -1,0 +1,182 @@
+[
+  {
+    "id": "p_threshold",
+    "expected": "PRODUCT_BUG",
+    "rules": "PRODUCT_BUG",
+    "llm": "PRODUCT_BUG",
+    "final": "PRODUCT_BUG",
+    "needs_review": false,
+    "seconds": 49.88,
+    "mutation": "WARNING threshold changed from 80 % to 85 % in app/domain.py"
+  },
+  {
+    "id": "p_rounding",
+    "expected": "PRODUCT_BUG",
+    "rules": "PRODUCT_BUG",
+    "llm": "PRODUCT_BUG",
+    "final": "PRODUCT_BUG",
+    "needs_review": false,
+    "seconds": 25.33,
+    "mutation": "SoH rounded to whole percent instead of one decimal"
+  },
+  {
+    "id": "p_role",
+    "expected": "PRODUCT_BUG",
+    "rules": "PRODUCT_BUG",
+    "llm": "PRODUCT_BUG",
+    "final": "PRODUCT_BUG",
+    "needs_review": false,
+    "seconds": 22.0,
+    "mutation": "editor-only check removed: viewers can record measurements"
+  },
+  {
+    "id": "p_message",
+    "expected": "PRODUCT_BUG",
+    "rules": "PRODUCT_BUG",
+    "llm": "PRODUCT_BUG",
+    "final": "PRODUCT_BUG",
+    "needs_review": false,
+    "seconds": 26.38,
+    "mutation": "UI confirmation text changed from 'Measurement saved' to 'Saved'"
+  },
+  {
+    "id": "p_contract",
+    "expected": "PRODUCT_BUG",
+    "rules": "PRODUCT_BUG",
+    "llm": "PRODUCT_BUG",
+    "final": "PRODUCT_BUG",
+    "needs_review": false,
+    "seconds": 33.53,
+    "mutation": "API no longer returns the 'status' field (JSON schema violation)"
+  },
+  {
+    "id": "p_crash",
+    "expected": "PRODUCT_BUG",
+    "rules": "PRODUCT_BUG",
+    "llm": "PRODUCT_BUG",
+    "final": "PRODUCT_BUG",
+    "needs_review": false,
+    "seconds": 22.93,
+    "mutation": "history endpoint looks up the wrong key and returns HTTP 500"
+  },
+  {
+    "id": "p_order",
+    "expected": "PRODUCT_BUG",
+    "rules": "PRODUCT_BUG",
+    "llm": "PRODUCT_BUG",
+    "final": "PRODUCT_BUG",
+    "needs_review": false,
+    "seconds": 28.08,
+    "mutation": "history stored oldest first instead of newest first"
+  },
+  {
+    "id": "t_nameerror",
+    "expected": "TEST_BUG",
+    "rules": "TEST_BUG",
+    "llm": "TEST_BUG",
+    "final": "TEST_BUG",
+    "needs_review": false,
+    "seconds": 21.93,
+    "mutation": "typo in a variable name in an API test"
+  },
+  {
+    "id": "t_locator",
+    "expected": "TEST_BUG",
+    "rules": "TEST_BUG",
+    "llm": "TEST_BUG",
+    "final": "TEST_BUG",
+    "needs_review": false,
+    "seconds": 34.55,
+    "mutation": "wrong data-testid in the LoginPage page object"
+  },
+  {
+    "id": "t_expected",
+    "expected": "TEST_BUG",
+    "rules": "PRODUCT_BUG",
+    "llm": "PRODUCT_BUG",
+    "final": "PRODUCT_BUG",
+    "needs_review": false,
+    "seconds": 21.57,
+    "mutation": "wrong expected value (87.6 instead of 86.7) in an API test"
+  },
+  {
+    "id": "t_attribute",
+    "expected": "TEST_BUG",
+    "rules": "TEST_BUG",
+    "llm": "TEST_BUG",
+    "final": "TEST_BUG",
+    "needs_review": false,
+    "seconds": 26.88,
+    "mutation": "typo in a Playwright method name (clik) in a page object"
+  },
+  {
+    "id": "t_fixture",
+    "expected": "TEST_BUG",
+    "rules": "TEST_BUG",
+    "llm": "TEST_BUG",
+    "final": "TEST_BUG",
+    "needs_review": false,
+    "seconds": 285.77,
+    "mutation": "test asks for a fixture that does not exist"
+  },
+  {
+    "id": "t_requirement",
+    "expected": "TEST_BUG",
+    "rules": "TEST_BUG",
+    "llm": "PRODUCT_BUG",
+    "final": "PRODUCT_BUG",
+    "needs_review": true,
+    "seconds": 19.94,
+    "mutation": "test marked with a requirement ID that does not exist"
+  },
+  {
+    "id": "t_import_typo",
+    "expected": "TEST_BUG",
+    "rules": "TEST_BUG",
+    "llm": "TEST_BUG",
+    "final": "TEST_BUG",
+    "needs_review": false,
+    "seconds": 23.67,
+    "mutation": "typo in an import in a test module (module 'jsonschemaa')"
+  },
+  {
+    "id": "e_server",
+    "expected": "ENVIRONMENT",
+    "rules": "ENVIRONMENT",
+    "llm": "ENVIRONMENT",
+    "final": "ENVIRONMENT",
+    "needs_review": false,
+    "seconds": 26.81,
+    "mutation": "system under test not reachable (connection refused)"
+  },
+  {
+    "id": "e_browser",
+    "expected": "ENVIRONMENT",
+    "rules": "ENVIRONMENT",
+    "llm": "ENVIRONMENT",
+    "final": "ENVIRONMENT",
+    "needs_review": false,
+    "seconds": 36.79,
+    "mutation": "Playwright browser not installed on the runner"
+  },
+  {
+    "id": "f_rerun",
+    "expected": "FLAKY",
+    "rules": "FLAKY",
+    "llm": "FLAKY",
+    "final": "FLAKY",
+    "needs_review": false,
+    "seconds": 30.63,
+    "mutation": "random backend latency; the same test passed on a second run"
+  },
+  {
+    "id": "f_timeout",
+    "expected": "FLAKY",
+    "rules": "FLAKY",
+    "llm": "ENVIRONMENT",
+    "final": "ENVIRONMENT",
+    "needs_review": true,
+    "seconds": 31.88,
+    "mutation": "random backend latency; timeout, no second run available"
+  }
+]

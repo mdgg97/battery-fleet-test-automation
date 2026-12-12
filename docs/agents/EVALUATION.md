@@ -62,8 +62,37 @@ CI turned red, but the triage agent saw nothing. The check now fails the test it
 | f_rerun | random backend latency; the same test passed on a second run | FLAKY | FLAKY | FLAKY | ✅ FLAKY |  |
 | f_timeout | random backend latency; timeout, no second run available | FLAKY | FLAKY | FLAKY | ✅ FLAKY | 👀 |
 
-## Results – local LLM (Ollama)
+## Results – local LLM (llama3.1 via Ollama)
 
-The comparison with a local model is produced on a developer machine, because CI has no
-model: `python -m agents.evaluate --llm ollama --out docs/agents/EVALUATION_OLLAMA.md`.
-Results: [EVALUATION_OLLAMA.md](EVALUATION_OLLAMA.md).
+Run on a developer laptop (CPU only): `python -m agents.evaluate --llm ollama`.
+Raw output: [EVALUATION_OLLAMA.md](EVALUATION_OLLAMA.md).
+
+| | Rules | LLM alone | Agent – policy v1 (LLM overrules rules) | Agent – policy v2 (rules decide, LLM reviews) |
+|---|---|---|---|---|
+| Accuracy | 94.4 % | 83.3 % | 83.3 % | **94.4 %** |
+| Flagged for human review | – | – | 2/18 | 2/18 |
+| Silent errors | – | – | 1/18 | 1/18 |
+| Time per failure | ~0 s | 42.7 s | 42.7 s | 42.7 s |
+
+### What we learned
+
+1. **Adding the LLM made the agent worse.** In policy v1 the model had the last word whenever
+   there was no hard evidence. It overruled two correct, confident rule verdicts:
+   an unknown requirement ID (`t_requirement`, the model said product bug) and a timeout
+   (`f_timeout`, the model said environment).
+2. **The policy was changed based on this measurement (v2):** the rules decide whenever they
+   recognise a failure; the LLM decides only what no rule matches, and otherwise acts as a
+   *reviewer* – when it disagrees, a human looks. The v2 numbers come from replaying the
+   recorded llama3.1 answers with the new policy
+   (`python -m agents.evaluate --replay docs/agents/EVALUATION_OLLAMA.json`,
+   [result](EVALUATION_OLLAMA_POLICY_V2.md)), so both policies are compared on the *same*
+   model answers.
+3. **Where the LLM still adds value:** both of its disagreements were flagged for review, and it
+   is the fallback for failures the rules do not know (none in this set after rules v2).
+   On the one case the rules get wrong (`t_expected`) the model is wrong too – neither can know
+   the requirement behind an expected value.
+4. **Cost:** ~43 s per failure on a CPU. Fine for a CI job that already failed, too slow
+   to run on every test.
+
+**Next:** a hold-out set of new failures, and giving the model the requirement text
+(from `docs/requirements.json`) so it has a chance on cases like `t_expected`.
