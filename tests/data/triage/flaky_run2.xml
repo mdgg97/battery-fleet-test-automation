@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites><testsuite name="pytest" tests="2">
+<testcase classname="tests.ui.test_fleet_ui" name="test_filter_dashboard_by_status[OK-expected0]" time="0.41"></testcase>
+<testcase classname="tests.api.test_auth_api" name="test_login_returns_token_and_role" time="0.02"/>
+</testsuite></testsuites>
