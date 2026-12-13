@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="10" time="0.591" timestamp="2026-12-12T21:37:54.827584+01:00" hostname="ci"><testcase classname="tests.api.test_auth_api" name="test_login_returns_token_and_role" time="0.013" /><testcase classname="tests.api.test_auth_api" name="test_invalid_credentials_return_401[tester-wrong]" time="0.007" /><testcase classname="tests.api.test_auth_api" name="test_invalid_credentials_return_401[unknown-battery123]" time="0.007" /><testcase classname="tests.api.test_auth_api" name="test_invalid_credentials_return_401[-]" time="0.007" /><testcase classname="tests.api.test_auth_api" name="test_invalid_credentials_return_401[None-None]" time="0.007" /><testcase classname="tests.api.test_auth_api" name="test_requests_without_valid_token_are_rejected[None]" time="0.006" /><testcase classname="tests.api.test_auth_api" name="test_requests_without_valid_token_are_rejected[Bearer ]" time="0.005" /><testcase classname="tests.api.test_auth_api" name="test_requests_without_valid_token_are_rejected[Bearer invalid-token]" time="0.006" /><testcase classname="tests.api.test_auth_api" name="test_requests_without_valid_token_are_rejected[Basic abc]" time="0.006" /><testcase classname="tests.api.test_auth_api" name="test_viewer_cannot_record_measurement" time="0.494"><failure message="assert 201 == 403&#10; +  where 201 = &lt;Response [201]&gt;.status_code">viewer_api = &lt;tests.conftest.ApiClient object at 0x7fc836d23950&gt;
+
+    @pytest.mark.req("REQ-005")
+    def test_viewer_cannot_record_measurement(viewer_api):
+        resp = viewer_api.post("/api/batteries/BAT-001/measurements", json={"measured_capacity_ah": 2.5})
+&gt;       assert resp.status_code == 403
+E       assert 201 == 403
+E        +  where 201 = &lt;Response [201]&gt;.status_code
+
+tests/api/test_auth_api.py:40: AssertionError</failure></testcase></testsuite></testsuites>

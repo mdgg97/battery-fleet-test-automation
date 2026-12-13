@@ -74,11 +74,20 @@ def answer(category, confidence="high"):
                                             "reason": "model says so"}))
 
 
-def test_llm_opinion_is_used_but_disagreement_is_flagged_for_review():
+def test_rules_decide_and_llm_disagreement_is_flagged_for_review():
+    """Policy v2: the LLM cannot overrule a rule it disagrees with – it can only ask a human."""
     result = triage(first_failure("product_bug.xml"), answer("TEST_BUG"))
-    assert result.category == "TEST_BUG"
-    assert result.rule_category == "PRODUCT_BUG"
+    assert result.category == "PRODUCT_BUG"
+    assert result.llm_category == "TEST_BUG"
     assert result.needs_human_review is True
+
+
+def test_llm_decides_when_no_rule_matches():
+    unknown = Failure("tests.api.test_x::test_y", "failure", "something odd happened", "")
+    result = triage(unknown, answer("ENVIRONMENT", "medium"))
+    assert result.rule_category == "UNKNOWN"
+    assert result.category == "ENVIRONMENT"
+    assert "decided by the LLM" in result.reason
 
 
 def test_hard_evidence_beats_the_llm():
@@ -146,3 +155,19 @@ def test_backend_selection(monkeypatch):
     assert make_llm(lambda s, p: "").name == "ollama"
     with pytest.raises(ValueError):
         make_llm(lambda s, p: "", "gpt-x")
+
+
+@pytest.mark.parametrize("module, category", [
+    ("jsonschema", "ENVIRONMENT"),     # declared in requirements.txt but not installed
+    ("jsonschemaa", "TEST_BUG"),       # not a dependency at all: typo in the import
+])
+def test_missing_module_is_judged_by_declared_dependencies(module, category):
+    f = Failure("tests.api.test_x", "error", "collection failure",
+                f"E   ModuleNotFoundError: No module named '{module}'")
+    assert classify_by_rules(f).category == category
+
+
+def test_schema_violation_is_a_product_bug():
+    f = Failure("tests.api.test_x::test_y", "failure",
+                "jsonschema.exceptions.ValidationError: 'status' is a required property", "")
+    assert classify_by_rules(f).category == "PRODUCT_BUG"

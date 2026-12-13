@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="17.776" timestamp="2026-12-12T21:38:22.851598+01:00" hostname="ci"><testcase classname="tests.ui.test_login_ui" name="test_successful_login_shows_dashboard" time="0.648" /><testcase classname="tests.ui.test_login_ui" name="test_wrong_credentials_show_error[tester-wrong-password]" time="5.309"><failure message="AssertionError: Locator expected to have text 'Invalid username or password'&#10;Actual value: None&#10;Error: element(s) not found &#10;Call log:&#10;  - Expect &quot;to_have_text&quot; get_by_test_id(&quot;login-eror&quot;) with timeout 5000ms&#10;  - waiting for get_by_test_id(&quot;login-eror&quot;)&#10;&#10;Aria snapshot:&#10;- heading &quot;Battery Fleet Monitor&quot; [level=1]&#10;- text: Username&#10;- textbox &quot;Username&quot;&#10;- text: Password&#10;- textbox &quot;Password&quot;&#10;- button &quot;Log in&quot;&#10;- alert: Invalid username or password">page = &lt;Page url='http://127.0.0.1:34833/'&gt;, username = 'tester'
+password = 'wrong-password'
+
+    @pytest.mark.req("REQ-008")
+    @pytest.mark.parametrize("username, password", [
+        ("tester", "wrong-password"),
+        ("nobody", "battery123"),
+        ("", ""),
+    ])
+    def test_wrong_credentials_show_error(page, username, password):
+        login = LoginPage(page).open()
+        login.login(username, password)
+&gt;       expect(login.error).to_have_text("Invalid username or password")
+E       AssertionError: Locator expected to have text 'Invalid username or password'
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_have_text" get_by_test_id("login-eror") with timeout 5000ms
+E         - waiting for get_by_test_id("login-eror")
+E       
+E       Aria snapshot:
+E       - heading "Battery Fleet Monitor" [level=1]
+E       - text: Username
+E       - textbox "Username"
+E       - text: Password
+E       - textbox "Password"
+E       - button "Log in"
+E       - alert: Invalid username or password
+
+tests/ui/test_login_ui.py:27: AssertionError</failure></testcase><testcase classname="tests.ui.test_login_ui" name="test_dashboard_requires_login" time="0.128" /><testcase classname="tests.ui.test_login_ui" name="test_detail_page_requires_login" time="0.138" /><testcase classname="tests.ui.test_login_ui" name="test_logout_ends_session" time="0.903" /></testsuite></testsuites>

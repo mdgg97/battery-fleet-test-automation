@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="17" time="0.035" timestamp="2026-12-12T21:37:53.100098+01:00" hostname="ci"><testcase classname="tests.unit.test_soh_domain" name="test_soh_calculation[3.0-3.0-100.0]" time="0.001" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_calculation[2.85-3.0-95.0]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_calculation[4.5-6.0-75.0]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_calculation[1.0-3.0-33.3]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_calculation[3.6-3.0-120.0]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[69.9-CRITICAL]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[70.0-WARNING]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[70.1-WARNING]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[79.9-WARNING]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[80.0-OK]" time="0.001"><failure message="AssertionError: assert 'WARNING' == 'OK'&#10;  &#10;  - OK&#10;  + WARNING">soh = 80.0, status = 'OK'
+
+    @pytest.mark.req("REQ-002")
+    @pytest.mark.parametrize("soh, status", [
+        # boundary values around the CRITICAL/WARNING threshold (70 %)
+        (69.9, "CRITICAL"), (70.0, "WARNING"), (70.1, "WARNING"),
+        # boundary values around the WARNING/OK threshold (80 %)
+        (79.9, "WARNING"), (80.0, "OK"), (80.1, "OK"),
+        # one representative per equivalence class
+        (35.0, "CRITICAL"), (75.0, "WARNING"), (95.0, "OK"),
+    ])
+    def test_soh_classification_boundaries(soh, status):
+&gt;       assert classify_soh(soh) == status
+E       AssertionError: assert 'WARNING' == 'OK'
+E         
+E         - OK
+E         + WARNING
+
+tests/unit/test_soh_domain.py:33: AssertionError</failure></testcase><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[35.0-CRITICAL]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[75.0-WARNING]" time="0.001" /><testcase classname="tests.unit.test_soh_domain" name="test_soh_classification_boundaries[95.0-OK]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_implausible_measurements_are_rejected[0-3.0]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_implausible_measurements_are_rejected[-1.0-3.0]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_implausible_measurements_are_rejected[3.61-3.0]" time="0.000" /><testcase classname="tests.unit.test_soh_domain" name="test_implausible_measurements_are_rejected[2.0-0]" time="0.000" /></testsuite></testsuites>
