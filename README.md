@@ -11,7 +11,7 @@ The goal of this repository is to show how I build a maintainable test suite
 end to end: test design, API and UI automation, traceability and CI.
 
 **Product context:** [Product brief](docs/product/PRODUCT_BRIEF.md) · [User stories](docs/product/USER_STORIES.md) · [Acceptance criteria (Gherkin)](features/) ·
-**Plan:** [Roadmap](ROADMAP.md) · [Sprint 1](docs/sprints/sprint-01/SPRINT_PLAN.md) ·
+**Plan:** [Roadmap](ROADMAP.md) · [Sprint 1](docs/sprints/sprint-01/SPRINT_PLAN.md) ([review](docs/sprints/sprint-01/REVIEW.md), [retro](docs/sprints/sprint-01/RETRO.md)) · [Changelog](CHANGELOG.md) ·
 [Definition of Done](docs/process/DEFINITION_OF_DONE.md)
 
 ## What it demonstrates

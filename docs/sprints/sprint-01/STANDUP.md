@@ -34,3 +34,8 @@
 - **Done:** QA-6 agent merged through PR #12; labelled evaluation set of 18 real failures from intentionally broken builds (7 product bugs, 7 test bugs, 2 environment, 2 flaky); `agents/evaluate.py` compares rules, LLM and agent and counts silent errors; rules v1 83.3 % → v2 94.4 % after fixing two gaps the evaluation exposed (schema violations; typo imports vs. missing dependencies); one known limit documented (wrong expected value in a test); the evaluation also found a bug in our own traceability plugin (unknown requirement IDs aborted the session invisibly) – fixed; regression guard in the unit tests; local LLM run (llama3.1, CPU, ~43 s per failure): model alone 83.3 %, and letting it overrule the rules dropped the agent to 83.3 % → decision policy v2 (rules decide, LLM reviews) brings it back to 94.4 % on the same recorded answers; 116 tests
 - **Today:** run the evaluation with the local model (Ollama) and compare; then sprint review, retro and release v0.1.0 (QA-8)
 - **Blockers:** none
+
+## Day 7 – sprint review, retrospective, release (QA-8)
+- **Done:** QA-6 evaluation merged through PR #13; sprint review (goal reached, 30/30 committed points, KPIs, defects found, burndown, demo script), retrospective with actions for Sprint 2, `CHANGELOG.md`, release `v0.1.0`
+- **Next:** Sprint 2 planning
+- **Blockers:** none
